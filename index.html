@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projets de Maintenance — Suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <div class="brand"><div class="brand-mark">GM</div><div class="brand-text"><div class="eyebrow">Service Maintenance</div><h1>Registre des projets de maintenance</h1><div class="etat-fichier" id="etatFichier"></div></div></div>
+  <div class="topbar-meta">
+    <div class="meta-item"><div class="k">Portefeuille</div><div class="v" id="portfolioCount">—</div></div>
+    <div class="tools">
+      <button data-act="importer">⬆ Importer Excel</button><button data-act="baseExcel">⬇ Base Excel</button><button data-act="actualiser">⟳ Actualiser</button>
+      <input type="file" id="importFichier" accept=".xlsx" hidden>
+    </div>
+  </div>
+</div></div>
+<nav class="modules"><button class="cat-tab" id="mBord" data-act="module" data-v="bord">📊 Tableau de bord</button><button class="cat-tab" id="mParam" data-act="module" data-v="param">⚙️ Paramétrage</button></nav>
+<div id="vueBord">
+<div class="cat-tabs-wrap"><div class="cat-tabs-inner">
+  <div class="cat-tabs" id="catTabs"></div>
+  <div class="global-filter-wrap"><span class="gf-label">🏢 Société</span><select class="filter-dark" id="societeFilter"></select></div>
+</div></div>
+
+<div class="hero"><div class="hero-inner">
+  <div class="ring-wrap">
+    <svg viewBox="0 0 200 200" width="190" height="190"><defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0891b2"/></linearGradient></defs>
+      <circle class="ring-track" cx="100" cy="100" r="80"/><circle class="ring-value" id="ringValue" cx="100" cy="100" r="80"/></svg>
+    <div class="ring-center"><div class="num" id="ringNum">0%</div><div class="lbl">Avancement moyen du portefeuille</div></div>
+  </div>
+  <div class="hero-text">
+    <div class="tag">// Tableau de bord</div><h2>TDB Service Maintenance</h2><p id="heroDesc"></p>
+    <div class="kpi-row">
+      <div class="kpi-chip closed"><div class="n" id="kpiClosed">0</div><div class="l">Clôturés</div></div>
+      <div class="kpi-chip progress"><div class="n" id="kpiProgress">0</div><div class="l">En cours</div></div>
+      <div class="kpi-chip pending"><div class="n" id="kpiPending">0</div><div class="l">En attente</div></div>
+      <div class="kpi-chip"><div class="n" id="kpiLate">0</div><div class="l">En retard</div></div>
+    </div>
+      <div class="kpi-row" style="margin-top:12px"><div class="kpi-chip"><div class="n" id="budgetTotal" style="font-size:18px">0</div><div class="l">Budget total</div></div><div class="kpi-chip"><div class="n" id="budgetAffecte" style="font-size:18px">0</div><div class="l">Affecté aux phases</div></div><div class="kpi-chip"><div class="n" id="budgetRestant" style="font-size:18px">0</div><div class="l">Budget restant</div></div></div>
+  </div>
+</div></div>
+
+<div class="shell">
+  <div class="cards-row">
+    <div class="card donut-card"><div class="card-head"><div><h3>Répartition par état</h3><div class="sub" id="donutSub"></div></div></div><div class="body"><svg viewBox="0 0 120 120" width="120" height="120" id="donutSvg"></svg><div class="legend" id="donutLegend"></div></div></div>
+    <div class="card donut-card"><div class="card-head"><div><h3>Répartition par société</h3><div class="sub" id="socSub"></div></div></div><div class="body"><svg viewBox="0 0 120 120" width="120" height="120" id="socSvg"></svg><div class="legend" id="socLegend"></div></div></div>
+    <div class="card"><div class="card-head"><div><h3>Avancement par responsable</h3><div class="sub">Moyenne des projets pilotés</div></div></div><div id="respBars"></div></div>
+    <div class="card"><div class="card-head"><div><h3>Volume par système</h3><div class="sub">Clôturé · En cours · En attente</div></div></div><div class="nature-list" id="natureList"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div><h3>Registre détaillé des projets</h3><div class="sub">Recherchez, filtrez et triez les projets de maintenance</div></div>
+      <div class="controls">
+        <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="searchInput" placeholder="Rechercher un projet, service..."></div>
+        <select class="filter" id="statusFilter"></select><select class="filter" id="serviceFilter"></select><select class="filter" id="respFilter"></select>
+        <button class="export-btn" data-act="exporter">⬇ Exporter Excel</button><button class="add-btn" data-act="projet">Ajouter un projet</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <colgroup><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:12%"><col style="width:9%"><col style="width:7%"><col style="width:8%"><col style="width:10%"><col style="width:6%"><col style="width:6%"><col style="width:7%"><col style="width:7%"></colgroup>
+      <thead><tr id="entete"></tr></thead><tbody id="tableBody"></tbody>
+    </table></div>
+    <div class="empty-state" id="emptyState">Aucun projet à afficher.</div>
+    <div class="panel-foot"><div></div><div id="resultCount"></div></div>
+  </div>
+</div>
+<footer class="page-foot">Tableau de bord généré à partir du registre des projets de maintenance</footer>
+</div>
+<div id="vueParam" hidden></div>
+<div id="modales"></div>
+<script src="xlsx.full.min.js"></script><script src="database_projets.js"></script><script src="app.js"></script>
+</body></html>
